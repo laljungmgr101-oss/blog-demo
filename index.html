@@ -1,0 +1,478 @@
+<title>Get Started with Git, GitHub, and GitHub Pages</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A beginner-friendly guide to version control with Git, sharing code on GitHub, and publishing a free website with GitHub Pages.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dark hero with a drifting commit graph, then a sticky contents rail beside one comfortable reading column. */
+:root {
+  --bg: #0b0f17;
+  --surface: #111827;
+  --surface-2: #172033;
+  --line: #243049;
+  --fg: #e6ebf5;
+  --muted: #9aa7c0;
+  --accent: #ff6a3d;
+  --teal: #3dd6b0;
+  --violet: #9a8cff;
+  --amber: #ffc247;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font: 400 17px/1.75 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--teal); text-underline-offset: 3px; }
+a:hover { color: #7ff0d2; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap {
+  width: 100%; max-width: 1140px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* reading progress */
+.progress { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 3px; z-index: 20; background: transparent; }
+.progress i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 90% at 25% 55%, rgba(11,15,23,.92) 30%, rgba(11,15,23,0) 100%),
+              linear-gradient(to bottom, rgba(11,15,23,0) 70%, var(--bg) 100%); }
+.hero-inner { position: relative; z-index: 2; padding-block: clamp(48px, 9vw, 104px) clamp(40px, 6vw, 72px); }
+.eyebrow { font: 500 .78rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 20px; }
+h1 { font: 700 clamp(2.2rem, 6.2vw, 4.2rem)/1.05 var(--display); letter-spacing: -.02em; margin: 0 0 24px; max-width: 20ch; text-wrap: balance; }
+.lede { font-size: clamp(1.05rem, 2.2vw, 1.28rem); line-height: 1.6; color: #c4cee3; max-width: 56ch; margin: 0 0 32px; }
+.stack { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 32px; padding: 0; list-style: none; }
+.stack li { display: flex; align-items: center; gap: 10px; background: rgba(17,24,39,.8); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px 8px 12px; font: 500 .9rem/1.2 var(--body); }
+.stack b { font-family: var(--display); font-weight: 700; }
+.stack span { color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.byline { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font: 400 .9rem/1.4 var(--mono); }
+
+/* layout */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 48px 72px; }
+.toc { display: none; }
+@media (min-width: 960px) {
+  .layout { grid-template-columns: 220px minmax(0, 1fr); gap: 64px; }
+  .toc { display: block; position: sticky; top: 28px; align-self: start; }
+}
+.toc p { font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+.toc a { display: block; padding: 7px 0 7px 16px; margin-left: -1px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; font-size: .92rem; line-height: 1.4; }
+.toc a:hover { color: var(--fg); }
+.toc a.on { color: var(--fg); border-left-color: var(--accent); }
+
+/* article */
+article { max-width: 720px; min-width: 0; }
+section { margin-bottom: 64px; }
+.tag { display: inline-block; font: 500 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+h2 { font: 700 clamp(1.6rem, 3.6vw, 2.15rem)/1.15 var(--display); letter-spacing: -.015em; margin: 0 0 20px; text-wrap: balance; scroll-margin-top: 28px; }
+h3 { font: 700 1.2rem/1.3 var(--display); margin: 36px 0 10px; }
+p { margin: 0 0 18px; }
+article > section > p:first-of-type, section > .tag + h2 + p { color: #c9d3e8; }
+strong { color: #fff; font-weight: 600; }
+code { font: 400 .87em/1 var(--mono); background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: .14em .42em; color: #ffd2c4; overflow-wrap: anywhere; }
+ul, ol.steps { padding-left: 1.3em; margin: 0 0 20px; }
+li { margin-bottom: 8px; }
+li::marker { color: var(--accent); }
+
+/* code blocks */
+.code { margin: 24px 0; background: #070a11; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.lights { display: flex; gap: 6px; align-items: center; }
+.lights i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.lights span { margin-left: 8px; font: 400 .78rem/1 var(--mono); color: var(--muted); }
+.copy { appearance: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 500 .78rem/1 var(--body); padding: 7px 12px; border-radius: 7px; cursor: pointer; }
+.copy:hover { border-color: var(--accent); }
+.copy.done { color: var(--teal); border-color: var(--teal); }
+pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 400 .88rem/1.75 var(--mono); color: #dbe4f5; tab-size: 2; }
+pre code { background: none; border: 0; padding: 0; font: inherit; color: inherit; overflow-wrap: normal; }
+.c { color: #6f7f9e; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+
+/* callouts */
+.note { margin: 26px 0; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.note b.lab { display: inline-block; font: 500 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 5px 9px; border-radius: 5px; margin-bottom: 10px; background: rgba(61,214,176,.14); color: var(--teal); }
+.note.warn b.lab { background: rgba(255,194,71,.14); color: var(--amber); }
+.note p:last-child { margin-bottom: 0; }
+
+/* flow diagram */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 28px 0; padding: 0; list-style: none; }
+.flow li { position: relative; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.flow li:not(:last-child)::after { content: "\2192"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); width: 14px; text-align: center; color: var(--accent); font-size: 1rem; z-index: 2; }
+@media (max-width: 719px) { .flow li:not(:last-child)::after { content: "\2193"; right: auto; left: 50%; top: auto; bottom: -15px; transform: translateX(-50%); } }
+.flow h4 { font: 700 1rem/1.2 var(--display); margin: 0 0 6px; }
+.flow p { font-size: .88rem; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+.flow code { font-size: .8rem; }
+
+/* table */
+.table-scroll { overflow-x: auto; margin: 24px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; min-width: 520px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface); font: 500 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+
+/* checklist + footer */
+.checks { list-style: none; padding: 0; }
+.checks li { position: relative; padding-left: 32px; }
+.checks li::before { content: "\2713"; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: rgba(61,214,176,.14); color: var(--teal); font-size: .8rem; line-height: 22px; text-align: center; }
+footer { border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 28px 40px; color: var(--muted); font-size: .9rem; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<header class="hero" id="top">
+  <canvas id="graph" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Beginner guide &middot; 10 min read</p>
+    <h1>Get Started with Git, GitHub, and GitHub Pages</h1>
+    <p class="lede">Learn how developers save their work, share it with the world, and put a website online for free. No experience needed. By the end you will have a live page on your own web address.</p>
+    <ul class="stack">
+      <li><span class="dot" style="background: var(--accent)"></span><b>Git</b> <span>the tool that tracks changes</span></li>
+      <li><span class="dot" style="background: var(--teal)"></span><b>GitHub</b> <span>the place your code lives online</span></li>
+      <li><span class="dot" style="background: var(--violet)"></span><b>GitHub Pages</b> <span>free hosting for your site</span></li>
+    </ul>
+    <div class="byline"><span>By Lal Jung Magar</span><span>Nov 26, 2026</span><span>Git &middot; GitHub &middot; Web hosting</span></div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <aside class="toc" aria-label="Contents">
+    <p>On this page</p>
+    <nav>
+      <ol>
+        <li><a href="#big-picture">The big picture</a></li>
+        <li><a href="#what-is-git">What is Git?</a></li>
+        <li><a href="#install">Install and set up</a></li>
+        <li><a href="#first-repo">Your first repository</a></li>
+        <li><a href="#branches">Branches</a></li>
+        <li><a href="#github">Sharing on GitHub</a></li>
+        <li><a href="#pages">Publish with GitHub Pages</a></li>
+        <li><a href="#cheatsheet">Cheat sheet</a></li>
+        <li><a href="#next">What to do next</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <article>
+    <section id="big-picture">
+      <span class="tag">Overview</span>
+      <h2>The big picture</h2>
+      <p>These three names get mixed up all the time, so let us separate them first. Think of writing a book. <strong>Git</strong> is like an unlimited undo history that remembers every version of every chapter. <strong>GitHub</strong> is the online library where you store that history and let other people read or help with it. <strong>GitHub Pages</strong> is a free printing service that turns your files into a real website.</p>
+      <p>Git runs on your computer and works even without internet. GitHub is a website owned by Microsoft that stores Git projects. Pages is one feature of GitHub. You can use Git without GitHub, but you cannot use GitHub without Git, so we start there.</p>
+      <ul class="flow">
+        <li><h4>Your folder</h4><p>Where you edit files every day.</p><code>edit</code></li>
+        <li><h4>Staging area</h4><p>A waiting room for changes you want to save.</p><code>git add</code></li>
+        <li><h4>Local history</h4><p>Saved snapshots on your computer.</p><code>git commit</code></li>
+        <li><h4>GitHub</h4><p>The online copy you can share.</p><code>git push</code></li>
+      </ul>
+      <p>Keep this flow in mind. Almost everything you do with Git is a step along this path.</p>
+    </section>
+
+    <section id="what-is-git">
+      <span class="tag">Concept</span>
+      <h2>What is Git?</h2>
+      <p>Git is a <strong>version control system</strong>. It records the history of your project so you can see what changed, when, and why, and go back to any earlier moment if something breaks. It also lets several people work on the same project without overwriting each other.</p>
+      <p>Four words will carry you a long way:</p>
+      <ul>
+        <li><strong>Repository (repo)</strong> is a project folder that Git is watching, along with its full history.</li>
+        <li><strong>Commit</strong> is a saved snapshot with a short message describing what you changed.</li>
+        <li><strong>Branch</strong> is a separate line of work, like a safe copy where you can experiment.</li>
+        <li><strong>Merge</strong> brings the work from one branch into another.</li>
+      </ul>
+      <div class="note"><b class="lab">Tip</b><p>A good commit is small and does one thing. Write the message like a short instruction, for example "Add contact form" instead of "stuff".</p></div>
+    </section>
+
+    <section id="install">
+      <span class="tag">Setup</span>
+      <h2>Install and set up Git</h2>
+      <p>Download Git from <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a> and run the installer. The default options are fine. Then open a terminal (Terminal on Mac and Linux, Git Bash or PowerShell on Windows) and check that it works:</p>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code>git --version</code></pre></figure>
+      <p>You should see a version number. Next, tell Git who you are. This name and email are attached to every commit you make.</p>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre></figure>
+      <p>The last line makes <code>main</code> the name of the first branch in every new project, which matches what GitHub uses.</p>
+    </section>
+
+    <section id="first-repo">
+      <span class="tag">Hands-on</span>
+      <h2>Your first repository</h2>
+      <p>Let us create a project, save a file, and look at the history. Type these commands one at a time.</p>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code><span class="c"># make a folder and start tracking it</span>
+mkdir my-first-project
+cd my-first-project
+git init
+
+<span class="c"># create a file</span>
+echo "# My first project" &gt; README.md
+
+<span class="c"># see what Git notices</span>
+git status
+
+<span class="c"># stage the file, then save a snapshot</span>
+git add README.md
+git commit -m "Add README"
+
+<span class="c"># view the history</span>
+git log --oneline</code></pre></figure>
+      <p><code>git status</code> is your best friend. Run it whenever you are unsure what is going on. It tells you which files changed and what Git expects you to do next.</p>
+      <div class="note"><b class="lab">Why two steps?</b><p>Staging with <code>git add</code> lets you choose exactly which changes go into a commit. You might edit five files but save only two of them in one snapshot.</p></div>
+    </section>
+
+    <section id="branches">
+      <span class="tag">Concept + hands-on</span>
+      <h2>Branches: try ideas safely</h2>
+      <p>The <code>main</code> branch should always hold work that you trust. When you want to try something new, create a branch, make your changes there, and merge them back when you are happy.</p>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code><span class="c"># create a branch and switch to it</span>
+git switch -c feature/about-page
+
+<span class="c"># ...edit files, then save your work</span>
+git add .
+git commit -m "Add about page"
+
+<span class="c"># go back to main and merge the branch in</span>
+git switch main
+git merge feature/about-page
+
+<span class="c"># tidy up</span>
+git branch -d feature/about-page</code></pre></figure>
+      <p>If two branches changed the same lines, Git asks you to choose which version to keep. That is called a merge conflict. It looks scary the first time but it is just Git asking for your decision.</p>
+    </section>
+
+    <section id="github">
+      <span class="tag">Sharing</span>
+      <h2>Sharing your work on GitHub</h2>
+      <p>So far everything lives on your computer. GitHub gives you an online home for it, which acts as a backup and makes teamwork possible.</p>
+      <ol class="steps">
+        <li>Create a free account at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</li>
+        <li>Click <strong>New repository</strong>, name it <code>my-first-project</code>, and leave it empty (no README, since you already have one).</li>
+        <li>Copy the repository address that GitHub shows you, then connect and upload your project:</li>
+      </ol>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code>git remote add origin https://github.com/YOUR-USERNAME/my-first-project.git
+git branch -M main
+git push -u origin main</code></pre></figure>
+      <p>Replace <code>YOUR-USERNAME</code> with your GitHub username. Refresh the repository page and your files are there.</p>
+      <div class="note warn"><b class="lab">Heads up</b><p>GitHub no longer accepts your account password when you push over HTTPS. Sign in through the browser prompt, use a personal access token, or log in once with the GitHub CLI by running <code>gh auth login</code>.</p></div>
+      <h3>The daily routine</h3>
+      <p>After setup, most days look like this: download the latest changes, do your work, save it, upload it.</p>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code>git pull
+<span class="c"># ...work on your files...</span>
+git add .
+git commit -m "Describe what you changed"
+git push</code></pre></figure>
+      <p>To get a copy of someone else's project, use <code>git clone</code> followed by its address. When you want to suggest a change to a shared project, push a branch and open a <strong>pull request</strong> on GitHub. It is a page where others can review your changes before they are merged.</p>
+    </section>
+
+    <section id="pages">
+      <span class="tag">Deploy</span>
+      <h2>Publish a website with GitHub Pages</h2>
+      <p>GitHub Pages turns the files in a repository into a live website at no cost for public repositories. It is a great home for a portfolio. Here is the quickest route to a site at <code>https://YOUR-USERNAME.github.io</code>.</p>
+      <h3>1. Create the repository</h3>
+      <p>On GitHub, create a new <strong>public</strong> repository named exactly <code>YOUR-USERNAME.github.io</code>. That special name is what gives you the short address.</p>
+      <h3>2. Add a page and push it</h3>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code>git clone https://github.com/YOUR-USERNAME/YOUR-USERNAME.github.io.git
+cd YOUR-USERNAME.github.io</code></pre></figure>
+      <p>Create a file called <code>index.html</code> in that folder with this content:</p>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>index.html</span></div></div>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;title&gt;My Portfolio&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello, world!&lt;/h1&gt;
+    &lt;p&gt;My first page on GitHub Pages.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre></figure>
+      <figure class="code"><div class="code-bar"><div class="lights"><i></i><i></i><i></i><span>terminal</span></div></div>
+<pre><code>git add index.html
+git commit -m "Add home page"
+git push</code></pre></figure>
+      <h3>3. Turn on Pages</h3>
+      <ol class="steps">
+        <li>Open the repository on GitHub and go to <strong>Settings</strong>, then <strong>Pages</strong>.</li>
+        <li>Under <strong>Build and deployment</strong>, set the source to <strong>Deploy from a branch</strong>.</li>
+        <li>Choose the <code>main</code> branch and the <code>/ (root)</code> folder, then click <strong>Save</strong>.</li>
+      </ol>
+      <p>Wait a minute or two, then visit <code>https://YOUR-USERNAME.github.io</code>. Your page is live. Every time you push a change, the site updates by itself.</p>
+      <div class="note"><b class="lab">Good to know</b><p>Any repository can also have its own site at <code>https://YOUR-USERNAME.github.io/repository-name</code>. Turn on Pages in that repository's settings the same way. This is handy for project demos.</p></div>
+    </section>
+
+    <section id="cheatsheet">
+      <span class="tag">Reference</span>
+      <h2>Command cheat sheet</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>git init</code></td><td>Start tracking the current folder</td></tr>
+            <tr><td><code>git status</code></td><td>Show what changed and what is staged</td></tr>
+            <tr><td><code>git add .</code></td><td>Stage all changes</td></tr>
+            <tr><td><code>git commit -m "msg"</code></td><td>Save a snapshot with a message</td></tr>
+            <tr><td><code>git log --oneline</code></td><td>Show a compact history</td></tr>
+            <tr><td><code>git switch -c name</code></td><td>Create and move to a new branch</td></tr>
+            <tr><td><code>git merge name</code></td><td>Bring a branch into the current one</td></tr>
+            <tr><td><code>git clone url</code></td><td>Download a repository</td></tr>
+            <tr><td><code>git pull</code></td><td>Fetch and apply the latest online changes</td></tr>
+            <tr><td><code>git push</code></td><td>Upload your commits to GitHub</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="next">
+      <span class="tag">Wrap-up</span>
+      <h2>What to do next</h2>
+      <p>You now know the whole path from a file on your computer to a live website. Here is a short checklist to lock it in:</p>
+      <ul class="checks">
+        <li>Install Git and set your name and email.</li>
+        <li>Make a repository and save at least three commits.</li>
+        <li>Create a branch, change something, and merge it.</li>
+        <li>Push a project to GitHub.</li>
+        <li>Publish a page with GitHub Pages and share the link.</li>
+      </ul>
+      <p>From here, try a pull request on a small project, write a good README, and learn how to undo mistakes with <code>git restore</code> and <code>git revert</code>. The more you commit, the more natural it feels. Happy building!</p>
+    </section>
+  </article>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Written by Lal Jung Magar &middot; Nov 26, 2026</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* copy buttons on every code block */
+  var blocks = document.querySelectorAll('.code');
+  Array.prototype.forEach.call(blocks, function (fig) {
+    var bar = fig.querySelector('.code-bar');
+    var code = fig.querySelector('code');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      function ok() {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
+      }
+      function fallback() {
+        var r = document.createRange();
+        r.selectNodeContents(code);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = 'Press Ctrl+C';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 2200);
+      }
+      try {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+      } catch (e) { fallback(); }
+    });
+    bar.appendChild(btn);
+  });
+
+  /* reading progress + active contents link */
+  var bar = document.getElementById('bar');
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || h.scrollTop) / max)) : 0;
+    bar.style.transform = 'scaleX(' + p + ')';
+    var cur = 0;
+    secs.forEach(function (s, i) {
+      if (s && s.getBoundingClientRect().top < 140) cur = i;
+    });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* hero: a drifting commit graph */
+  var c = document.getElementById('graph');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, lanes = 5, step = 84, speed = 0.22, nodes = [];
+  var colors = ['#ff6a3d', '#3dd6b0', '#9a8cff', '#ffc247', '#5ac8fa'];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function laneY(l) { return H * 0.16 + l * (H * 0.68 / (lanes - 1)); }
+  function nextLane(l) {
+    var r = Math.random();
+    if (r < 0.3 && l > 0) return l - 1;
+    if (r < 0.6 && l < lanes - 1) return l + 1;
+    return l;
+  }
+  function size() {
+    var r = c.getBoundingClientRect();
+    W = r.width; H = r.height;
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    nodes = [];
+    var lane = 2, x = -step;
+    while (x < W + step * 2) { lane = nextLane(lane); nodes.push({ x: x, lane: lane }); x += step; }
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 2;
+    for (var i = 1; i < nodes.length; i++) {
+      var a = nodes[i - 1], b = nodes[i], mx = (a.x + b.x) / 2;
+      ctx.strokeStyle = colors[b.lane];
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(a.x, laneY(a.lane));
+      ctx.bezierCurveTo(mx, laneY(a.lane), mx, laneY(b.lane), b.x, laneY(b.lane));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    nodes.forEach(function (n) {
+      ctx.beginPath();
+      ctx.arc(n.x, laneY(n.lane), 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b0f17';
+      ctx.fill();
+      ctx.strokeStyle = colors[n.lane];
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    });
+  }
+  function tick() {
+    nodes.forEach(function (n) { n.x -= speed; });
+    if (nodes[0].x < -step * 2) nodes.shift();
+    var last = nodes[nodes.length - 1];
+    if (last.x < W + step) nodes.push({ x: last.x + step, lane: nextLane(last.lane) });
+    draw();
+    requestAnimationFrame(tick);
+  }
+  size();
+  window.addEventListener('resize', size);
+  if (!reduce) requestAnimationFrame(tick);
+})();
+</script>
